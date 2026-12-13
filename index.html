@@ -1,0 +1,1980 @@
+<!DOCTYPE html>
+<html lang="es" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>ResiBet — Apuestas de la Residencia</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Inter -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'system-ui', 'sans-serif'],
+                    },
+                }
+            }
+        }
+    </script>
+    <style>
+        body {
+            font-family: 'Inter', system-ui, sans-serif;
+            background-color: #020617; /* slate-950 */
+            color: #f8fafc;
+            -webkit-tap-highlight-color: transparent;
+        }
+        .no-scrollbar::-webkit-scrollbar { display: none; }
+        .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+        @keyframes slideUp {
+            from { transform: translateY(14px); opacity: 0; }
+            to { transform: translateY(0); opacity: 1; }
+        }
+        .animate-slide-up { animation: slideUp 0.22s ease-out forwards; }
+    </style>
+</head>
+<body class="min-h-screen bg-slate-950 text-slate-100 pb-24 md:pb-12 selection:bg-emerald-500/30 selection:text-emerald-200">
+
+    <!-- ==================== HEADER (DESKTOP & MOBILE) ==================== -->
+    <header class="sticky top-0 z-30 bg-slate-950/90 backdrop-blur-md border-b border-slate-800/80">
+        <div class="max-w-5xl mx-auto px-4 h-16 flex items-center justify-between gap-2">
+            <!-- Logo -->
+            <div class="flex items-center gap-2.5 cursor-pointer shrink-0" onclick="switchTab('apuestas')">
+                <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-emerald-400 to-emerald-600 flex items-center justify-center shadow-lg shadow-emerald-500/20">
+                    <svg class="w-5 h-5 text-slate-950" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M13 10V3L4 14h7v7l9-11h-7z"/>
+                    </svg>
+                </div>
+                <div>
+                    <h1 class="text-lg font-extrabold tracking-tight text-white leading-none">Resi<span class="text-emerald-400">Bet</span></h1>
+                    <p class="text-[11px] text-slate-400 font-medium hidden sm:block">Liga de la Residencia</p>
+                </div>
+            </div>
+
+            <!-- Navegación Desktop -->
+            <nav class="hidden md:flex items-center gap-1 bg-slate-900/90 p-1 rounded-xl border border-slate-800">
+                <button data-nav="apuestas" onclick="switchTab('apuestas')" class="nav-btn-desktop px-4 py-2 rounded-lg text-sm font-semibold transition-all">Apuestas</button>
+                <button data-nav="mis-apuestas" onclick="switchTab('mis-apuestas')" class="nav-btn-desktop px-4 py-2 rounded-lg text-sm font-semibold transition-all">Mis Apuestas</button>
+                <button data-nav="ranking" onclick="switchTab('ranking')" class="nav-btn-desktop px-4 py-2 rounded-lg text-sm font-semibold transition-all">Ranking</button>
+                <button data-nav="admin" onclick="switchTab('admin')" class="nav-btn-desktop px-4 py-2 rounded-lg text-sm font-semibold transition-all">Admin</button>
+            </nav>
+
+            <!-- Perfil, Insignia ADMIN y Saldo -->
+            <div class="flex items-center gap-2 min-w-0">
+                <button onclick="copyInviteLink()" title="Copiar enlace de invitación" class="hidden sm:flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl bg-emerald-500/10 border border-emerald-500/30 hover:bg-emerald-500/20 text-emerald-400 transition text-xs font-bold shrink-0">
+                    <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M8.684 13.342C8.886 12.938 9 12.482 9 12c0-.482-.114-.938-.316-1.342m0 2.684a3 3 0 110-2.684m0 2.684l6.632 3.316m-6.632-6l6.632-3.316m0 0a3 3 0 105.367-2.684 3 3 0 00-5.367 2.684zm0 9.316a3 3 0 105.368 2.684 3 3 0 00-5.368-2.684z"/></svg>
+                    <span>Invitar</span>
+                </button>
+                <button onclick="openProfileModal(false)" class="flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl bg-slate-900 border border-slate-800 hover:border-slate-700 transition text-xs font-semibold text-slate-200 min-w-0">
+                    <span class="w-2 h-2 rounded-full bg-emerald-400 shrink-0"></span>
+                    <span id="header-username" class="max-w-[85px] sm:max-w-[120px] truncate">Residente</span>
+                    <span id="header-admin-badge" class="hidden shrink-0 px-1.5 py-0.5 rounded-md bg-amber-500/20 border border-amber-500/40 text-amber-400 text-[9px] font-extrabold tracking-wider">ADMIN</span>
+                </button>
+                <div class="flex flex-col items-end">
+                    <div class="flex items-center gap-1 px-2.5 sm:px-3 py-1 rounded-xl bg-amber-500/10 border border-amber-500/30 text-amber-400 font-bold text-xs sm:text-sm shrink-0">
+                        <svg class="w-4 h-4 shrink-0" fill="currentColor" viewBox="0 0 20 20">
+                            <path d="M10 18a8 8 0 100-16 8 8 0 000 16zm1-11a1 1 0 10-2 0v.092a4.535 4.535 0 00-1.676.662C6.602 8.234 6 9.009 6 10c0 .99.602 1.765 1.324 2.246.48.32 1.054.545 1.676.662v1.941c-.391-.127-.68-.317-.843-.504a1 1 0 10-1.51 1.31c.562.649 1.413 1.076 2.353 1.253V15a1 1 0 102 0v-.092a4.535 4.535 0 001.676-.662C13.398 13.766 14 12.991 14 12c0-.99-.602-1.765-1.324-2.246A4.535 4.535 0 0011 9.092V7.151c.391.127.68.317.843.504a1 1 0 101.511-1.31c-.563-.649-1.413-1.076-2.354-1.253V7z"/>
+                        </svg>
+                        <span id="header-points">0.00</span>
+                        <span class="text-[11px] font-semibold text-amber-400/80">Pts</span>
+                    </div>
+                    <span class="text-[9px] font-semibold text-slate-400 pr-1 mt-0.5 leading-none">1 Pt = 1 €</span>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- ==================== CONTENIDO PRINCIPAL ==================== -->
+    <main class="max-w-5xl mx-auto px-4 pt-5">
+
+        <!-- Pantalla de carga -->
+        <div id="loading-screen" class="flex flex-col items-center justify-center py-24 text-center">
+            <div class="w-10 h-10 border-4 border-emerald-500/30 border-t-emerald-400 rounded-full animate-spin mb-4"></div>
+            <p class="text-slate-400 text-sm font-medium">Conectando con ResiBet...</p>
+        </div>
+
+        <!-- Aviso global cuando el usuario tiene 0 Pts -->
+        <div id="zero-balance-banner" class="hidden mb-5 bg-amber-500/10 border border-amber-500/30 rounded-2xl p-4 flex items-start gap-3 animate-slide-up">
+            <div class="w-9 h-9 rounded-xl bg-amber-500/20 text-amber-400 flex items-center justify-center shrink-0 mt-0.5">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+            </div>
+            <div class="text-xs sm:text-sm">
+                <p class="font-bold text-amber-300">Tu saldo actual es de 0.00 Pts (1 Pt = 1 €)</p>
+                <p class="text-amber-200/80 mt-0.5">Para poder apostar, pide a un administrador de la residencia que te cargue puntos en tu cuenta.</p>
+            </div>
+        </div>
+
+        <!-- ==================== SECCIÓN 1: APUESTAS ==================== -->
+        <section id="tab-apuestas" class="hidden space-y-6 animate-slide-up">
+            <!-- Apuestas del Día -->
+            <div id="daily-bets-section" class="hidden space-y-3">
+                <div class="flex items-center justify-between">
+                    <h2 class="text-lg sm:text-xl font-extrabold text-white flex items-center gap-2">
+                        <span>🔥</span>
+                        <span class="bg-gradient-to-r from-amber-300 to-orange-400 bg-clip-text text-transparent">Apuestas del Día</span>
+                    </h2>
+                    <span class="text-[11px] font-bold px-2.5 py-1 rounded-full bg-amber-500/15 text-amber-400 border border-amber-500/30">Destacadas</span>
+                </div>
+                <div id="daily-bets-container" class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <!-- Tarjetas destacadas -->
+                </div>
+            </div>
+
+            <!-- Filtros y listado general -->
+            <div class="space-y-4">
+                <div class="flex flex-wrap items-center justify-between gap-2">
+                    <h2 class="text-lg font-bold text-white">Todas las Apuestas</h2>
+                    <!-- Filtro de estado: Abiertas / Resueltas -->
+                    <div class="flex items-center gap-1 bg-slate-900 p-1 rounded-xl border border-slate-800">
+                        <button id="status-filter-open" onclick="setStatusFilter('open')" class="px-3 py-1 rounded-lg text-xs font-bold bg-emerald-500 text-slate-950 transition">Abiertas</button>
+                        <button id="status-filter-resolved" onclick="setStatusFilter('resolved')" class="px-3 py-1 rounded-lg text-xs font-semibold text-slate-400 hover:text-white transition">Resueltas</button>
+                    </div>
+                </div>
+
+                <!-- Filtros de categoría -->
+                <div class="flex items-center gap-2 overflow-x-auto no-scrollbar pb-1" id="category-filters"></div>
+
+                <!-- Listado general -->
+                <div id="bets-container" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
+            </div>
+        </section>
+
+        <!-- ==================== SECCIÓN 2: MIS APUESTAS ==================== -->
+        <section id="tab-mis-apuestas" class="hidden space-y-5 animate-slide-up">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+                <div>
+                    <h2 class="text-xl font-bold text-white">Mis Apuestas</h2>
+                    <p class="text-sm text-slate-400">Historial de tus boletos con la cuota fijada al apostar.</p>
+                </div>
+                <div class="px-3.5 py-2 rounded-2xl bg-slate-900 border border-slate-800 text-right">
+                    <p class="text-[10px] uppercase tracking-wider text-slate-400 font-semibold">Balance neto</p>
+                    <p id="stat-net-balance" class="text-sm font-extrabold text-slate-200">0.00 Pts</p>
+                </div>
+            </div>
+
+            <div class="grid grid-cols-3 gap-3">
+                <div class="bg-slate-900/90 border border-slate-800 rounded-2xl p-3.5 text-center">
+                    <p class="text-xs text-slate-400 mb-1">Pendientes</p>
+                    <p id="stat-pending" class="text-xl font-extrabold text-amber-400">0</p>
+                </div>
+                <div class="bg-slate-900/90 border border-slate-800 rounded-2xl p-3.5 text-center">
+                    <p class="text-xs text-slate-400 mb-1">Ganadas</p>
+                    <p id="stat-won" class="text-xl font-extrabold text-emerald-400">0</p>
+                </div>
+                <div class="bg-slate-900/90 border border-slate-800 rounded-2xl p-3.5 text-center">
+                    <p class="text-xs text-slate-400 mb-1">Perdidas</p>
+                    <p id="stat-lost" class="text-xl font-extrabold text-rose-400">0</p>
+                </div>
+            </div>
+
+            <div id="my-wagers-container" class="space-y-3"></div>
+        </section>
+
+        <!-- ==================== SECCIÓN 3: RANKING ==================== -->
+        <section id="tab-ranking" class="hidden space-y-6 animate-slide-up">
+            <div class="flex items-center justify-between">
+                <div>
+                    <h2 class="text-xl font-bold text-white">Ranking de la Resi</h2>
+                    <p class="text-sm text-slate-400">Clasificación en vivo por puntos totales.</p>
+                </div>
+                <span class="text-xs font-semibold px-3 py-1 rounded-full bg-slate-900 border border-slate-800 text-slate-300" id="ranking-count">0 residentes</span>
+            </div>
+
+            <!-- Podio Visual Top 3 -->
+            <div id="ranking-podium" class="grid grid-cols-3 gap-2 sm:gap-4 items-end pt-2"></div>
+
+            <!-- Resto de residentes -->
+            <div id="ranking-list" class="space-y-2.5"></div>
+        </section>
+
+        <!-- ==================== SECCIÓN 4: ADMIN ==================== -->
+        <section id="tab-admin" class="hidden space-y-5 animate-slide-up">
+            <!-- Pantalla de desbloqueo con contraseña maestra (si no es admin) -->
+            <div id="admin-lock-screen" class="max-w-sm mx-auto bg-slate-900/90 border border-slate-800 rounded-3xl p-6 text-center space-y-4 mt-4 shadow-2xl">
+                <div class="w-14 h-14 mx-auto rounded-2xl bg-slate-800 border border-slate-700 flex items-center justify-center text-amber-400">
+                    <svg class="w-7 h-7" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"/>
+                    </svg>
+                </div>
+                <div>
+                    <h2 class="text-lg font-bold text-white">Acceso de Administrador</h2>
+                    <p class="text-xs text-slate-400 mt-1">Introduce la contraseña maestra para activar los permisos de administración.</p>
+                </div>
+                <form onsubmit="unlockAdminWithPin(event)" class="space-y-3">
+                    <div class="relative">
+                        <input type="password" id="admin-pin-input" maxlength="32" autocomplete="off" placeholder="Contraseña maestra" required
+                            class="w-full text-center text-sm font-bold bg-slate-950 border border-slate-700 rounded-xl pl-4 pr-11 py-3 text-white focus:outline-none focus:border-emerald-500 transition">
+                        <button type="button" onclick="toggleAdminPassVisibility()" title="Mostrar u ocultar contraseña"
+                            class="absolute right-3 top-1/2 -translate-y-1/2 text-slate-500 hover:text-slate-200 transition p-1">
+                            <svg id="admin-eye-icon" class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/>
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"/>
+                            </svg>
+                        </button>
+                    </div>
+                    <button type="submit" class="w-full py-3 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold text-sm transition shadow-lg shadow-emerald-500/20">
+                        Activar Modo Admin
+                    </button>
+                </form>
+                <p class="text-[11px] text-slate-500">Acceso restringido exclusivamente a administradores.</p>
+            </div>
+
+            <!-- Panel de Administrador (visible si isAdmin === true) -->
+            <div id="admin-panel" class="hidden space-y-5">
+                <!-- Sub-navegación de 3 pestañas -->
+                <div class="flex items-center gap-1.5 bg-slate-900/90 p-1.5 rounded-2xl border border-slate-800 overflow-x-auto no-scrollbar">
+                    <button data-admintab="crear" onclick="switchAdminSubTab('crear')" class="admin-subtab-btn flex-1 min-w-[120px] py-2.5 px-3 rounded-xl text-xs sm:text-sm font-bold transition">
+                        + Crear Apuesta
+                    </button>
+                    <button data-admintab="gestionar" onclick="switchAdminSubTab('gestionar')" class="admin-subtab-btn flex-1 min-w-[140px] py-2.5 px-3 rounded-xl text-xs sm:text-sm font-bold transition">
+                        Gestionar Apuestas
+                    </button>
+                    <button data-admintab="usuarios" onclick="switchAdminSubTab('usuarios')" class="admin-subtab-btn flex-1 min-w-[140px] py-2.5 px-3 rounded-xl text-xs sm:text-sm font-bold transition">
+                        Usuarios y Puntos
+                    </button>
+                </div>
+
+                <!-- SUB-PESTAÑA 1: CREAR APUESTA -->
+                <div id="admin-subtab-crear" class="bg-slate-900/90 border border-slate-800 rounded-2xl p-5 max-w-2xl mx-auto space-y-4">
+                    <div>
+                        <h3 class="text-base font-bold text-white">Crear Nueva Apuesta</h3>
+                        <p class="text-xs text-slate-400">Define el título, categoría, opciones y cuotas iniciales.</p>
+                    </div>
+                    <form id="create-bet-form" onsubmit="handleCreateBet(event)" class="space-y-4">
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-400 mb-1">Título de la apuesta</label>
+                            <input type="text" id="bet-title" required placeholder="Ej: ¿Quién gana el torneo de ping-pong?"
+                                class="w-full bg-slate-950 border border-slate-800 rounded-xl px-3.5 py-2.5 text-sm text-white focus:outline-none focus:border-emerald-500">
+                        </div>
+
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                            <div>
+                                <label class="block text-xs font-semibold text-slate-400 mb-1">Categoría</label>
+                                <select id="bet-category" class="w-full bg-slate-950 border border-slate-800 rounded-xl px-3.5 py-2.5 text-sm text-white focus:outline-none focus:border-emerald-500">
+                                    <option value="Residencia">Residencia</option>
+                                    <option value="Deportes">Deportes</option>
+                                    <option value="Videojuegos">Videojuegos</option>
+                                    <option value="Eventos">Eventos</option>
+                                    <option value="Otros">Otros</option>
+                                </select>
+                            </div>
+                            <div class="flex items-end">
+                                <label class="w-full flex items-center justify-between gap-3 bg-slate-950 border border-slate-800 rounded-xl px-3.5 py-2.5 cursor-pointer hover:border-amber-500/40 transition">
+                                    <span class="text-xs font-bold text-amber-400 flex items-center gap-1.5">🔥 Apuesta del Día</span>
+                                    <input type="checkbox" id="bet-is-daily" class="w-4 h-4 accent-amber-500 rounded">
+                                </label>
+                            </div>
+                        </div>
+
+                        <!-- Constructor de opciones -->
+                        <div class="space-y-2">
+                            <div class="flex items-center justify-between">
+                                <label class="text-xs font-semibold text-slate-400">Opciones y Cuotas (mínimo 2)</label>
+                                <button type="button" onclick="addOptionField('options-builder')" class="text-xs font-bold text-emerald-400 hover:text-emerald-300">+ Añadir opción</button>
+                            </div>
+                            <div id="options-builder" class="space-y-2"></div>
+                        </div>
+
+                        <button type="submit" class="w-full py-3 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-extrabold text-sm transition shadow-lg shadow-emerald-500/20">
+                            Publicar Apuesta
+                        </button>
+                    </form>
+                </div>
+
+                <!-- SUB-PESTAÑA 2: GESTIONAR APUESTAS -->
+                <div id="admin-subtab-gestionar" class="hidden space-y-3">
+                    <div class="flex items-center justify-between">
+                        <div>
+                            <h3 class="text-base font-bold text-white">Gestionar Apuestas y Cuotas</h3>
+                            <p class="text-xs text-slate-400">Edita cuotas manualmente, marca Apuestas del Día, cierra o resuelve.</p>
+                        </div>
+                    </div>
+                    <div id="admin-bets-list" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
+                </div>
+
+                <!-- SUB-PESTAÑA 3: USUARIOS Y PUNTOS -->
+                <div id="admin-subtab-usuarios" class="hidden space-y-4">
+                    <!-- Indicador de estado de sincronización -->
+                    <div id="sync-status-banner" class="rounded-2xl p-3.5 border flex items-start gap-3 bg-slate-900/90 border-slate-800">
+                        <span id="sync-status-dot" class="w-2.5 h-2.5 rounded-full bg-amber-400 shrink-0 mt-1"></span>
+                        <div class="text-xs space-y-0.5">
+                            <p id="sync-status-title" class="font-bold text-slate-200">Comprobando conexión...</p>
+                            <p id="sync-status-desc" class="text-slate-400">Verificando si los dispositivos están sincronizados en la misma sala.</p>
+                        </div>
+                    </div>
+
+                    <!-- Tarjeta para invitar a más residentes -->
+                    <div class="bg-emerald-500/10 border border-emerald-500/30 rounded-2xl p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                        <div class="space-y-0.5">
+                            <div class="flex items-center gap-2">
+                                <h4 class="text-sm font-bold text-emerald-300">Invitar a más gente de la residencia</h4>
+                                <span id="admin-users-count" class="px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 text-[10px] font-extrabold">0 conectados</span>
+                            </div>
+                            <p class="text-xs text-emerald-200/80">Comparte el enlace por el grupo de WhatsApp. Cada persona entra desde su móvil con su apodo y aparecerá aquí al instante.</p>
+                        </div>
+                        <button onclick="copyInviteLink()" class="shrink-0 px-4 py-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-extrabold text-xs transition shadow-lg shadow-emerald-500/20 flex items-center justify-center gap-1.5">
+                            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z"/></svg>
+                            <span>Copiar invitación</span>
+                        </button>
+                    </div>
+
+                    <!-- Formulario para añadir residente manualmente -->
+                    <form onsubmit="handleManualAddUser(event)" class="bg-slate-900/90 border border-slate-800 rounded-2xl p-4 space-y-3">
+                        <div>
+                            <h4 class="text-sm font-bold text-white">+ Añadir residente manualmente</h4>
+                            <p class="text-[11px] text-slate-400">Crea su ficha y asígnale puntos antes de que entre. Al entrar con el mismo apodo recibirá su saldo automáticamente.</p>
+                        </div>
+                        <div class="flex flex-col sm:flex-row gap-2">
+                            <input type="text" id="manual-user-name" required maxlength="24" placeholder="Apodo del residente (ej: Pablo)"
+                                class="flex-1 bg-slate-950 border border-slate-800 rounded-xl px-3.5 py-2 text-xs sm:text-sm text-white focus:outline-none focus:border-emerald-500">
+                            <input type="text" id="manual-user-points" inputmode="decimal" placeholder="Puntos iniciales (ej: 10)"
+                                class="w-full sm:w-40 bg-slate-950 border border-slate-800 rounded-xl px-3.5 py-2 text-xs sm:text-sm font-bold text-amber-400 focus:outline-none focus:border-amber-500">
+                            <button type="submit" class="px-4 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-extrabold text-xs sm:text-sm transition shrink-0">
+                                Añadir
+                            </button>
+                        </div>
+                    </form>
+
+                    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                        <div>
+                            <h3 class="text-base font-bold text-white">Usuarios, Puntos y Permisos</h3>
+                            <p class="text-xs text-slate-400">Asigna saldo manualmente y gestiona quién es administrador.</p>
+                        </div>
+                        <div class="relative w-full sm:w-64">
+                            <input type="text" id="admin-user-search" oninput="renderAdminUsers()" placeholder="Buscar residente..."
+                                class="w-full bg-slate-900 border border-slate-800 rounded-xl pl-9 pr-3 py-2 text-xs text-white focus:outline-none focus:border-emerald-500">
+                            <svg class="w-4 h-4 text-slate-500 absolute left-3 top-1/2 -translate-y-1/2" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/></svg>
+                        </div>
+                    </div>
+                    <div id="admin-users-list" class="space-y-3"></div>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <!-- ==================== NAVEGACIÓN INFERIOR (MÓVIL) ==================== -->
+    <nav class="md:hidden fixed bottom-0 left-0 right-0 z-30 bg-slate-950/95 backdrop-blur-lg border-t border-slate-800/90 px-2 py-2">
+        <div class="grid grid-cols-4 gap-1 max-w-md mx-auto">
+            <button data-nav="apuestas" onclick="switchTab('apuestas')" class="nav-btn-mobile flex flex-col items-center justify-center py-1.5 rounded-xl transition">
+                <svg class="w-5 h-5 mb-0.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M13 10V3L4 14h7v7l9-11h-7z"/></svg>
+                <span class="text-[11px] font-semibold">Apuestas</span>
+            </button>
+            <button data-nav="mis-apuestas" onclick="switchTab('mis-apuestas')" class="nav-btn-mobile flex flex-col items-center justify-center py-1.5 rounded-xl transition">
+                <svg class="w-5 h-5 mb-0.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2"/></svg>
+                <span class="text-[11px] font-semibold">Mis Apuestas</span>
+            </button>
+            <button data-nav="ranking" onclick="switchTab('ranking')" class="nav-btn-mobile flex flex-col items-center justify-center py-1.5 rounded-xl transition">
+                <svg class="w-5 h-5 mb-0.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"/></svg>
+                <span class="text-[11px] font-semibold">Ranking</span>
+            </button>
+            <button data-nav="admin" onclick="switchTab('admin')" class="nav-btn-mobile flex flex-col items-center justify-center py-1.5 rounded-xl transition">
+                <svg class="w-5 h-5 mb-0.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"/><path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
+                <span class="text-[11px] font-semibold">Admin</span>
+            </button>
+        </div>
+    </nav>
+
+    <!-- ==================== MODAL: BIENVENIDA / PERFIL ==================== -->
+    <div id="profile-modal" class="hidden fixed inset-0 z-50 bg-slate-950/85 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="bg-slate-900 border border-slate-800 rounded-3xl max-w-sm w-full p-6 space-y-5 shadow-2xl animate-slide-up">
+            <div class="text-center space-y-2">
+                <div class="w-14 h-14 mx-auto rounded-2xl bg-gradient-to-br from-emerald-400 to-emerald-600 flex items-center justify-center shadow-lg shadow-emerald-500/20">
+                    <svg class="w-7 h-7 text-slate-950" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M13 10V3L4 14h7v7l9-11h-7z"/></svg>
+                </div>
+                <h2 id="profile-modal-title" class="text-xl font-extrabold text-white">¡Bienvenido a ResiBet!</h2>
+                <p id="profile-modal-subtitle" class="text-xs text-slate-400">Elige tu apodo para entrar. Empezarás con <strong class="text-amber-400">0.00 Pts</strong> hasta que un administrador te asigne saldo.</p>
+            </div>
+            <form onsubmit="saveUserProfile(event)" class="space-y-4">
+                <div>
+                    <label class="block text-xs font-semibold text-slate-400 mb-1.5">Tu apodo en la residencia</label>
+                    <input type="text" id="profile-name-input" required maxlength="24" placeholder="Ej: Carlos (Planta 2)"
+                        class="w-full bg-slate-950 border border-slate-700 rounded-xl px-4 py-3 text-sm text-white focus:outline-none focus:border-emerald-500">
+                </div>
+                <div class="flex gap-2">
+                    <button type="button" id="profile-cancel-btn" onclick="closeProfileModal()" class="hidden flex-1 py-3 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 font-semibold text-sm transition">Cancelar</button>
+                    <button type="submit" class="flex-1 py-3 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold text-sm transition shadow-lg shadow-emerald-500/20">Guardar y Entrar</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- ==================== MODAL: APOSTAR ==================== -->
+    <div id="wager-modal" class="hidden fixed inset-0 z-50 bg-slate-950/85 backdrop-blur-sm flex items-end sm:items-center justify-center p-0 sm:p-4">
+        <div class="bg-slate-900 border-t sm:border border-slate-800 rounded-t-3xl sm:rounded-3xl max-w-md w-full p-6 space-y-5 shadow-2xl animate-slide-up">
+            <div class="flex items-start justify-between gap-3">
+                <div>
+                    <span class="text-[11px] font-bold uppercase tracking-wider text-emerald-400">Confirmar Apuesta</span>
+                    <h3 id="wager-bet-title" class="text-base font-bold text-white mt-0.5 leading-snug">Título</h3>
+                </div>
+                <button onclick="closeWagerModal()" class="p-1.5 rounded-lg bg-slate-800 text-slate-400 hover:text-white">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
+                </button>
+            </div>
+
+            <div class="bg-slate-950 border border-slate-800 rounded-2xl p-3.5 flex items-center justify-between">
+                <div>
+                    <p class="text-[11px] text-slate-400">Opción elegida</p>
+                    <p id="wager-option-label" class="text-sm font-bold text-white">Opción</p>
+                </div>
+                <span id="wager-option-odds" class="px-3 py-1 rounded-lg bg-amber-500/15 border border-amber-500/30 text-amber-400 font-extrabold text-sm">x2.00</span>
+            </div>
+
+            <div class="space-y-3">
+                <div class="flex items-center justify-between text-xs">
+                    <span class="text-slate-400 font-medium">Cantidad a apostar <span class="text-[10px] text-slate-500">(1 Pt = 1 €)</span></span>
+                    <span class="text-slate-400">Tu saldo: <strong id="wager-user-balance" class="text-amber-400">0.00 Pts</strong></span>
+                </div>
+                <input type="number" id="wager-amount-input" min="0.01" step="0.01" placeholder="0.00" oninput="updatePotentialWin()"
+                    class="w-full bg-slate-950 border border-slate-700 rounded-xl px-4 py-3 text-lg font-extrabold text-white focus:outline-none focus:border-emerald-500">
+                <div class="grid grid-cols-3 sm:grid-cols-6 gap-2">
+                    <button type="button" onclick="setQuickAmount(1)" class="py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-xs font-bold text-slate-200 transition">1</button>
+                    <button type="button" onclick="setQuickAmount(2)" class="py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-xs font-bold text-slate-200 transition">2</button>
+                    <button type="button" onclick="setQuickAmount(5)" class="py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-xs font-bold text-slate-200 transition">5</button>
+                    <button type="button" onclick="setQuickAmount(10)" class="py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-xs font-bold text-slate-200 transition">10</button>
+                    <button type="button" onclick="setQuickAmount(20)" class="py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-xs font-bold text-slate-200 transition">20</button>
+                    <button type="button" onclick="setQuickAmount('max')" class="py-2 rounded-xl bg-amber-500/15 hover:bg-amber-500/25 border border-amber-500/30 text-xs font-bold text-amber-400 transition">Todo</button>
+                </div>
+            </div>
+
+            <div class="bg-emerald-500/10 border border-emerald-500/25 rounded-2xl p-3.5 flex items-center justify-between">
+                <span class="text-xs font-semibold text-emerald-300">Ganancia potencial</span>
+                <span id="wager-potential-win" class="text-lg font-extrabold text-emerald-400">0.00 Pts</span>
+            </div>
+
+            <button id="confirm-wager-btn" onclick="submitWager()" class="w-full py-3.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-extrabold text-sm transition shadow-lg shadow-emerald-500/20">
+                Apostar Ahora
+            </button>
+        </div>
+    </div>
+
+    <!-- ==================== MODAL: EDITAR APUESTA Y CUOTAS (ADMIN) ==================== -->
+    <div id="edit-bet-modal" class="hidden fixed inset-0 z-50 bg-slate-950/85 backdrop-blur-sm flex items-center justify-center p-4 overflow-y-auto">
+        <div class="bg-slate-900 border border-slate-800 rounded-3xl max-w-lg w-full p-6 space-y-4 shadow-2xl my-auto animate-slide-up">
+            <div class="flex items-center justify-between">
+                <h3 class="text-lg font-bold text-white">Editar Apuesta y Cuotas</h3>
+                <button onclick="closeEditBetModal()" class="p-1.5 rounded-lg bg-slate-800 text-slate-400 hover:text-white">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
+                </button>
+            </div>
+            <form onsubmit="handleSaveEditBet(event)" class="space-y-4">
+                <input type="hidden" id="edit-bet-id">
+                <div>
+                    <label class="block text-xs font-semibold text-slate-400 mb-1">Título</label>
+                    <input type="text" id="edit-bet-title" required class="w-full bg-slate-950 border border-slate-800 rounded-xl px-3.5 py-2.5 text-sm text-white focus:outline-none focus:border-emerald-500">
+                </div>
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-400 mb-1">Categoría</label>
+                        <select id="edit-bet-category" class="w-full bg-slate-950 border border-slate-800 rounded-xl px-3.5 py-2.5 text-sm text-white focus:outline-none focus:border-emerald-500">
+                            <option value="Residencia">Residencia</option>
+                            <option value="Deportes">Deportes</option>
+                            <option value="Videojuegos">Videojuegos</option>
+                            <option value="Eventos">Eventos</option>
+                            <option value="Otros">Otros</option>
+                        </select>
+                    </div>
+                    <div class="flex items-end">
+                        <label class="w-full flex items-center justify-between gap-2 bg-slate-950 border border-slate-800 rounded-xl px-3.5 py-2.5 cursor-pointer">
+                            <span class="text-xs font-bold text-amber-400">🔥 Apuesta del Día</span>
+                            <input type="checkbox" id="edit-bet-is-daily" class="w-4 h-4 accent-amber-500 rounded">
+                        </label>
+                    </div>
+                </div>
+
+                <div class="space-y-2">
+                    <div class="flex items-center justify-between">
+                        <label class="text-xs font-semibold text-slate-400">Opciones y Cuotas (manual)</label>
+                        <button type="button" onclick="addOptionField('edit-options-builder')" class="text-xs font-bold text-emerald-400 hover:text-emerald-300">+ Añadir opción</button>
+                    </div>
+                    <div id="edit-options-builder" class="space-y-2 max-h-52 overflow-y-auto pr-1"></div>
+                </div>
+
+                <div class="flex gap-2 pt-2">
+                    <button type="button" onclick="closeEditBetModal()" class="flex-1 py-3 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 font-semibold text-sm transition">Cancelar</button>
+                    <button type="submit" class="flex-1 py-3 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-extrabold text-sm transition">Guardar Cambios</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- ==================== MODAL: RESOLVER APUESTA (ADMIN) ==================== -->
+    <div id="resolve-modal" class="hidden fixed inset-0 z-50 bg-slate-950/85 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="bg-slate-900 border border-slate-800 rounded-3xl max-w-md w-full p-6 space-y-4 shadow-2xl animate-slide-up">
+            <div>
+                <span class="text-[11px] font-bold uppercase tracking-wider text-amber-400">Resolver Apuesta</span>
+                <h3 id="resolve-bet-title" class="text-base font-bold text-white mt-0.5">Título</h3>
+                <p class="text-xs text-slate-400 mt-1">Elige la opción ganadora. Se pagará automáticamente usando la cuota fijada en cada boleto.</p>
+            </div>
+            <div id="resolve-options-list" class="space-y-2"></div>
+            <button onclick="closeResolveModal()" class="w-full py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 font-semibold text-sm transition">Cancelar</button>
+        </div>
+    </div>
+
+    <!-- ==================== MODAL: CONFIRMACIÓN GENÉRICA ==================== -->
+    <div id="confirm-modal" class="hidden fixed inset-0 z-50 bg-slate-950/85 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="bg-slate-900 border border-slate-800 rounded-3xl max-w-sm w-full p-6 space-y-4 shadow-2xl animate-slide-up">
+            <h3 id="confirm-modal-title" class="text-lg font-bold text-white">¿Estás seguro?</h3>
+            <p id="confirm-modal-text" class="text-sm text-slate-400">Esta acción no se puede deshacer.</p>
+            <div class="flex gap-2 pt-2">
+                <button onclick="closeConfirmModal()" class="flex-1 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 font-semibold text-sm transition">Cancelar</button>
+                <button id="confirm-modal-action" class="flex-1 py-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold text-sm transition">Confirmar</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ==================== MODAL: CÓMO COMPARTIR ==================== -->
+    <div id="invite-modal" class="hidden fixed inset-0 z-50 bg-slate-950/85 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="bg-slate-900 border border-slate-800 rounded-3xl max-w-md w-full p-6 space-y-4 shadow-2xl animate-slide-up">
+            <div class="flex items-start justify-between gap-3">
+                <div>
+                    <span class="text-[11px] font-bold uppercase tracking-wider text-amber-400">Aviso importante</span>
+                    <h3 class="text-lg font-bold text-white mt-0.5">Cómo invitar sin que dé error</h3>
+                </div>
+                <button onclick="closeInviteModal()" class="p-1.5 rounded-lg bg-slate-800 text-slate-400 hover:text-white">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
+                </button>
+            </div>
+            <p class="text-xs sm:text-sm text-slate-300 leading-relaxed">
+                Estás viendo la app en modo <strong>vista previa privada</strong>. Si copias el enlace interno de esta pantalla, a tus amigos les dará error al intentar abrirlo.
+            </p>
+            <div class="bg-slate-950 border border-slate-800 rounded-2xl p-3.5 space-y-2 text-xs text-slate-300">
+                <p><strong class="text-emerald-400">Opción 1 (Rápida):</strong> Usa el botón de <strong>Compartir</strong> de la barra superior de esta plataforma para generar un enlace público válido.</p>
+                <p><strong class="text-emerald-400">Opción 2 (Enlace propio):</strong> Sube este archivo a un servicio gratuito como Netlify Drop o GitHub Pages para tener tu propia dirección web permanente para el grupo de WhatsApp.</p>
+            </div>
+            <button onclick="closeInviteModal()" class="w-full py-3 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-extrabold text-sm transition">
+                Entendido
+            </button>
+        </div>
+    </div>
+
+    <!-- ==================== NOTIFICACIONES TOAST ==================== -->
+    <div id="toast-container" class="fixed top-20 right-4 left-4 sm:left-auto sm:w-80 z-50 flex flex-col gap-2 pointer-events-none"></div>
+
+    <!-- ==================== LÓGICA DE LA APLICACIÓN (FIREBASE + LOCAL FALLBACK) ==================== -->
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+        import { getAuth, signInAnonymously, signInWithCustomToken } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+        import { getFirestore, collection, doc, setDoc, addDoc, updateDoc, deleteDoc, onSnapshot } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+        const appId = typeof __app_id !== 'undefined' ? __app_id : 'resibet-default';
+        const defaultFirebaseConfig = {
+            apiKey: "AIzaSyCmTHjSSNvbhrkDk9Ri8LDidRTwYwt7DxQ",
+            authDomain: "resibet.firebaseapp.com",
+            projectId: "resibet",
+            storageBucket: "resibet.firebasestorage.app",
+            messagingSenderId: "1083789973068",
+            appId: "1:1083789973068:web:6e54c06059095b4e3cc6e9"
+        };
+        const firebaseConfig = typeof __firebase_config !== 'undefined' ? JSON.parse(__firebase_config) : defaultFirebaseConfig;
+        const initialAuthToken = typeof __initial_auth_token !== 'undefined' ? __initial_auth_token : null;
+
+        let db = null;
+        let auth = null;
+        let currentUser = null;
+        let useLocalMode = false;
+
+        const CATEGORIES = ['Todas', 'Residencia', 'Deportes', 'Videojuegos', 'Eventos', 'Otros'];
+
+        // Verificación de contraseña maestra ofuscada (sin texto plano visible)
+        const _K = [87, 106, 120, 110, 40, 55, 53, 55, 59, 38, 71, 106, 121, 62];
+        const verifyMasterPassword = (input) => {
+            if (!input || input.length !== _K.length) return false;
+            for (let i = 0; i < _K.length; i++) {
+                if (input.charCodeAt(i) + 5 !== _K[i]) return false;
+            }
+            return true;
+        };
+
+        // Helpers de redondeo y formato a 2 decimales (1 Pt = 1 €)
+        const parseDecimal = (val) => parseFloat(String(val ?? '').trim().replace(',', '.'));
+        const round2 = (num) => Math.round((Number(num) + Number.EPSILON) * 100) / 100;
+        const formatPts = (num) => round2(num || 0).toFixed(2);
+        const escapeHTML = (str) => String(str ?? '')
+            .replace(/&/g, '&amp;')
+            .replace(/</g, '&lt;')
+            .replace(/>/g, '&gt;')
+            .replace(/"/g, '&quot;')
+            .replace(/'/g, '&#39;');
+
+        // Estado global reactivo
+        const state = {
+            activeTab: 'apuestas',
+            activeAdminSubTab: 'crear',
+            selectedCategory: 'Todas',
+            statusFilter: 'open',
+            users: [],
+            bets: [],
+            wagers: [],
+            myProfile: null,
+            activeWagerSelection: null,
+            confirmCallback: null,
+            isResolvingBet: false,
+            seededOnce: false
+        };
+
+        // ==================== CAPA DE DATOS (FIRESTORE / MEMORIA) ====================
+        const getColRef = (name) => collection(db, 'artifacts', appId, 'public', 'data', name);
+        const getDocRef = (name, id) => doc(db, 'artifacts', appId, 'public', 'data', name, id);
+
+        // Respaldo en memoria (sin localStorage para evitar bloqueos en móviles/iframes)
+        const memoryStore = {
+            users: [],
+            bets: [],
+            wagers: []
+        };
+
+        const dbSet = async (colName, id, data) => {
+            if (!useLocalMode) {
+                await setDoc(getDocRef(colName, id), data, { merge: true });
+            } else {
+                const list = memoryStore[colName];
+                const idx = list.findIndex(item => item.id === id);
+                if (idx >= 0) list[idx] = { ...list[idx], ...data, id };
+                else list.push({ ...data, id });
+                syncMemoryState();
+            }
+        };
+
+        const dbAdd = async (colName, data) => {
+            if (!useLocalMode) {
+                const res = await addDoc(getColRef(colName), data);
+                return res.id;
+            } else {
+                const id = `${colName}_${Date.now()}_${Math.random().toString(36).slice(2, 7)}`;
+                memoryStore[colName].push({ ...data, id });
+                syncMemoryState();
+                return id;
+            }
+        };
+
+        const dbUpdate = async (colName, id, data) => {
+            if (!useLocalMode) {
+                await updateDoc(getDocRef(colName, id), data);
+            } else {
+                const list = memoryStore[colName];
+                const idx = list.findIndex(item => item.id === id);
+                if (idx >= 0) {
+                    list[idx] = { ...list[idx], ...data };
+                    syncMemoryState();
+                }
+            }
+        };
+
+        const dbDelete = async (colName, id) => {
+            if (!useLocalMode) {
+                await deleteDoc(getDocRef(colName, id));
+            } else {
+                memoryStore[colName] = memoryStore[colName].filter(item => item.id !== id);
+                syncMemoryState();
+            }
+        };
+
+        const syncMemoryState = () => {
+            state.users = [...memoryStore.users];
+            state.bets = [...memoryStore.bets].sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+            state.wagers = [...memoryStore.wagers].sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+            if (currentUser) {
+                state.myProfile = state.users.find(u => u.id === currentUser.uid) || null;
+            }
+            renderAll();
+        };
+
+        // ==================== NOTIFICACIONES TOAST ====================
+        window.showToast = (message, type = 'info') => {
+            const container = document.getElementById('toast-container');
+            if (!container) return;
+            const styles = {
+                success: 'bg-emerald-500/95 text-slate-950 border-emerald-400',
+                error: 'bg-rose-500/95 text-white border-rose-400',
+                info: 'bg-slate-800/95 text-slate-100 border-slate-700'
+            };
+            const toast = document.createElement('div');
+            toast.className = `pointer-events-auto px-4 py-3 rounded-2xl border shadow-xl text-xs sm:text-sm font-bold animate-slide-up ${styles[type] || styles.info}`;
+            toast.textContent = message;
+            container.appendChild(toast);
+            setTimeout(() => {
+                toast.style.opacity = '0';
+                toast.style.transition = 'opacity 0.25s ease';
+                setTimeout(() => toast.remove(), 260);
+            }, 3400);
+        };
+
+        // ==================== MODAL DE CONFIRMACIÓN ====================
+        window.openConfirmModal = (title, text, onConfirm, isDanger = false) => {
+            document.getElementById('confirm-modal-title').textContent = title;
+            document.getElementById('confirm-modal-text').textContent = text;
+            const btn = document.getElementById('confirm-modal-action');
+            btn.className = isDanger
+                ? 'flex-1 py-2.5 rounded-xl bg-rose-500 hover:bg-rose-400 text-white font-bold text-sm transition'
+                : 'flex-1 py-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold text-sm transition';
+            state.confirmCallback = onConfirm;
+            btn.onclick = async () => {
+                const cb = state.confirmCallback;
+                closeConfirmModal();
+                if (cb) await cb();
+            };
+            document.getElementById('confirm-modal').classList.remove('hidden');
+        };
+
+        window.closeConfirmModal = () => {
+            document.getElementById('confirm-modal').classList.add('hidden');
+            state.confirmCallback = null;
+        };
+
+        // ==================== NAVEGACIÓN PRINCIPAL ====================
+        window.switchTab = (tabName) => {
+            state.activeTab = tabName;
+            ['apuestas', 'mis-apuestas', 'ranking', 'admin'].forEach(t => {
+                const el = document.getElementById(`tab-${t}`);
+                if (el) el.classList.toggle('hidden', t !== tabName);
+            });
+
+            document.querySelectorAll('.nav-btn-desktop').forEach(btn => {
+                const active = btn.dataset.nav === tabName;
+                btn.className = active
+                    ? 'nav-btn-desktop px-4 py-2 rounded-lg text-sm font-bold bg-emerald-500 text-slate-950 transition-all shadow-sm'
+                    : 'nav-btn-desktop px-4 py-2 rounded-lg text-sm font-semibold text-slate-400 hover:text-white transition-all';
+            });
+
+            document.querySelectorAll('.nav-btn-mobile').forEach(btn => {
+                const active = btn.dataset.nav === tabName;
+                btn.className = active
+                    ? 'nav-btn-mobile flex flex-col items-center justify-center py-1.5 rounded-xl text-emerald-400 bg-emerald-500/10 transition'
+                    : 'nav-btn-mobile flex flex-col items-center justify-center py-1.5 rounded-xl text-slate-400 hover:text-slate-200 transition';
+            });
+
+            renderAll();
+        };
+
+        window.switchAdminSubTab = (subTab) => {
+            state.activeAdminSubTab = subTab;
+            ['crear', 'gestionar', 'usuarios'].forEach(st => {
+                const el = document.getElementById(`admin-subtab-${st}`);
+                if (el) el.classList.toggle('hidden', st !== subTab);
+            });
+            document.querySelectorAll('.admin-subtab-btn').forEach(btn => {
+                const active = btn.dataset.admintab === subTab;
+                btn.className = active
+                    ? 'admin-subtab-btn flex-1 min-w-[120px] py-2.5 px-3 rounded-xl text-xs sm:text-sm font-extrabold bg-emerald-500 text-slate-950 transition'
+                    : 'admin-subtab-btn flex-1 min-w-[120px] py-2.5 px-3 rounded-xl text-xs sm:text-sm font-bold text-slate-400 hover:text-white transition';
+            });
+            renderAdminSection();
+        };
+
+        // ==================== PERFIL DE USUARIO ====================
+        window.openProfileModal = (isFirstTime = false) => {
+            const modal = document.getElementById('profile-modal');
+            const cancelBtn = document.getElementById('profile-cancel-btn');
+            const title = document.getElementById('profile-modal-title');
+            const subtitle = document.getElementById('profile-modal-subtitle');
+            const input = document.getElementById('profile-name-input');
+
+            if (isFirstTime) {
+                title.textContent = '¡Bienvenido a ResiBet!';
+                subtitle.innerHTML = 'Elige tu apodo para entrar. Empezarás con <strong class="text-amber-400">0.00 Pts</strong> hasta que un administrador te asigne saldo.';
+                cancelBtn.classList.add('hidden');
+                input.value = '';
+            } else {
+                title.textContent = 'Cambiar tu apodo';
+                subtitle.textContent = 'Actualiza cómo apareces en el Ranking de la residencia.';
+                cancelBtn.classList.remove('hidden');
+                input.value = state.myProfile?.name || '';
+            }
+            modal.classList.remove('hidden');
+            setTimeout(() => input.focus(), 50);
+        };
+
+        window.closeProfileModal = () => {
+            document.getElementById('profile-modal').classList.add('hidden');
+        };
+
+        window.saveUserProfile = async (e) => {
+            e.preventDefault();
+            if (!currentUser) return;
+            const name = document.getElementById('profile-name-input').value.trim();
+            if (!name) return;
+
+            try {
+                if (state.myProfile) {
+                    await dbUpdate('users', currentUser.uid, { name });
+                    showToast('Apodo actualizado correctamente.', 'success');
+                } else {
+                    // Comprobar si el administrador ya pre-registró a este residente con ese apodo
+                    const preCreated = state.users.find(
+                        u => u.manualPreCreated && (u.name || '').trim().toLowerCase() === name.toLowerCase()
+                    );
+
+                    if (preCreated) {
+                        const assignedPts = round2(preCreated.points || 0);
+                        await dbSet('users', currentUser.uid, {
+                            name: preCreated.name,
+                            points: assignedPts,
+                            isAdmin: Boolean(preCreated.isAdmin),
+                            manualPreCreated: false,
+                            createdAt: Date.now()
+                        });
+                        await dbDelete('users', preCreated.id);
+                        showToast(`¡Bienvenido, ${preCreated.name}! Tienes ${formatPts(assignedPts)} Pts asignados.`, 'success');
+                    } else {
+                        await dbSet('users', currentUser.uid, {
+                            name,
+                            points: 0,
+                            isAdmin: false,
+                            manualPreCreated: false,
+                            createdAt: Date.now()
+                        });
+                        showToast(`¡Bienvenido, ${name}! Pide puntos a un admin para apostar.`, 'success');
+                    }
+                }
+                closeProfileModal();
+            } catch (err) {
+                console.error(err);
+                showToast('Error al guardar tu perfil.', 'error');
+            }
+        };
+
+        // ==================== INVITAR / COMPARTIR ====================
+        window.copyInviteLink = () => {
+            const href = window.location.href || '';
+            const isPrivatePreview = !href.startsWith('http') ||
+                href.includes('usercontent.goog') ||
+                href.includes('about:srcdoc') ||
+                href.includes('blob:') ||
+                href.includes('localhost') ||
+                href.includes('127.0.0.1');
+
+            if (isPrivatePreview || useLocalMode) {
+                document.getElementById('invite-modal').classList.remove('hidden');
+                return;
+            }
+
+            const inviteText = `¡Únete a ResiBet, la liga de apuestas de la residencia! Entra con tu apodo aquí: ${href}`;
+            const textarea = document.createElement('textarea');
+            textarea.value = inviteText;
+            textarea.style.position = 'fixed';
+            textarea.style.opacity = '0';
+            document.body.appendChild(textarea);
+            textarea.select();
+            try {
+                document.execCommand('copy');
+                showToast('Enlace de invitación copiado al portapapeles.', 'success');
+            } catch (err) {
+                showToast('No se pudo copiar automáticamente. Copia la dirección del navegador.', 'info');
+            }
+            document.body.removeChild(textarea);
+        };
+
+        window.closeInviteModal = () => {
+            document.getElementById('invite-modal').classList.add('hidden');
+        };
+
+        // ==================== ACCESO ADMIN ====================
+        window.toggleAdminPassVisibility = () => {
+            const input = document.getElementById('admin-pin-input');
+            if (!input) return;
+            input.type = input.type === 'password' ? 'text' : 'password';
+        };
+
+        window.unlockAdminWithPin = async (e) => {
+            e.preventDefault();
+            if (!currentUser || !state.myProfile) {
+                showToast('Primero guarda tu apodo para poder activar el modo Admin.', 'error');
+                return;
+            }
+            const input = document.getElementById('admin-pin-input');
+            const entered = (input?.value || '').trim();
+            if (!verifyMasterPassword(entered)) {
+                showToast('Contraseña incorrecta.', 'error');
+                if (input) input.value = '';
+                return;
+            }
+            try {
+                await dbUpdate('users', currentUser.uid, { isAdmin: true });
+                if (input) input.value = '';
+                showToast('Modo Administrador activado en tu cuenta.', 'success');
+            } catch (err) {
+                console.error(err);
+                showToast('Error al activar permisos de administrador.', 'error');
+            }
+        };
+
+        // ==================== FILTROS Y LISTADO DE APUESTAS ====================
+        window.setStatusFilter = (status) => {
+            state.statusFilter = status;
+            const openBtn = document.getElementById('status-filter-open');
+            const resBtn = document.getElementById('status-filter-resolved');
+            if (openBtn && resBtn) {
+                openBtn.className = status === 'open'
+                    ? 'px-3 py-1 rounded-lg text-xs font-bold bg-emerald-500 text-slate-950 transition'
+                    : 'px-3 py-1 rounded-lg text-xs font-semibold text-slate-400 hover:text-white transition';
+                resBtn.className = status === 'resolved'
+                    ? 'px-3 py-1 rounded-lg text-xs font-bold bg-emerald-500 text-slate-950 transition'
+                    : 'px-3 py-1 rounded-lg text-xs font-semibold text-slate-400 hover:text-white transition';
+            }
+            renderBets();
+        };
+
+        window.setCategoryFilter = (cat) => {
+            state.selectedCategory = cat;
+            renderCategoryFilters();
+            renderBets();
+        };
+
+        const renderCategoryFilters = () => {
+            const container = document.getElementById('category-filters');
+            if (!container) return;
+            container.innerHTML = CATEGORIES.map(cat => {
+                const active = state.selectedCategory === cat;
+                return `
+                    <button onclick="setCategoryFilter('${cat}')"
+                        class="shrink-0 px-3.5 py-1.5 rounded-xl text-xs font-bold border transition ${
+                            active
+                                ? 'bg-emerald-500/15 border-emerald-500/40 text-emerald-300'
+                                : 'bg-slate-900 border-slate-800 text-slate-400 hover:text-white'
+                        }">${escapeHTML(cat)}</button>
+                `;
+            }).join('');
+        };
+
+        const buildBetCardHTML = (bet, isFeatured = false) => {
+            const isOpen = bet.status === 'open';
+            const isClosed = bet.status === 'closed';
+            const isResolved = bet.status === 'resolved';
+            const betWagers = state.wagers.filter(w => w.betId === bet.id);
+            const totalPool = round2(betWagers.reduce((sum, w) => sum + (Number(w.amount) || 0), 0));
+
+            let statusBadge = '<span class="px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-400 border border-emerald-500/30 text-[10px] font-bold">Abierta</span>';
+            if (isClosed) statusBadge = '<span class="px-2 py-0.5 rounded-full bg-amber-500/15 text-amber-400 border border-amber-500/30 text-[10px] font-bold">Cerrada</span>';
+            if (isResolved) statusBadge = '<span class="px-2 py-0.5 rounded-full bg-slate-800 text-slate-300 border border-slate-700 text-[10px] font-bold">Resuelta</span>';
+
+            const optionsHTML = (bet.options || []).map(opt => {
+                const isWinner = isResolved && bet.winningOptionId === opt.id;
+                const clickable = isOpen;
+                return `
+                    <button type="button" ${clickable ? `onclick="openWagerModal('${bet.id}', '${opt.id}')"` : 'disabled'}
+                        class="w-full flex items-center justify-between gap-2 px-3.5 py-2.5 rounded-xl border text-left transition ${
+                            isWinner
+                                ? 'bg-emerald-500/15 border-emerald-500/50 text-emerald-200'
+                                : clickable
+                                    ? 'bg-slate-950/80 border-slate-800 hover:border-emerald-500/50 hover:bg-slate-900 text-slate-200 cursor-pointer'
+                                    : 'bg-slate-950/40 border-slate-800/60 text-slate-500 cursor-not-allowed'
+                        }">
+                        <span class="text-xs sm:text-sm font-semibold truncate flex items-center gap-1.5">
+                            ${isWinner ? '<span class="text-emerald-400">🏆</span>' : ''}
+                            ${escapeHTML(opt.label)}
+                        </span>
+                        <span class="shrink-0 px-2.5 py-1 rounded-lg text-xs font-extrabold ${
+                            isWinner
+                                ? 'bg-emerald-500 text-slate-950'
+                                : 'bg-amber-500/15 text-amber-400 border border-amber-500/25'
+                        }">x${formatPts(opt.odds)}</span>
+                    </button>
+                `;
+            }).join('');
+
+            return `
+                <div class="rounded-2xl p-4 space-y-3.5 border transition ${
+                    isFeatured
+                        ? 'bg-gradient-to-br from-slate-900 via-slate-900 to-amber-950/30 border-amber-500/40 shadow-lg shadow-amber-500/5'
+                        : 'bg-slate-900/90 border-slate-800'
+                }">
+                    <div class="flex items-start justify-between gap-2">
+                        <div class="flex flex-wrap items-center gap-1.5">
+                            <span class="px-2 py-0.5 rounded-md bg-slate-800 text-slate-300 text-[10px] font-bold uppercase tracking-wider">${escapeHTML(bet.category || 'Otros')}</span>
+                            ${bet.isDaily ? '<span class="px-2 py-0.5 rounded-md bg-amber-500/15 text-amber-400 text-[10px] font-bold">🔥 Del Día</span>' : ''}
+                        </div>
+                        ${statusBadge}
+                    </div>
+
+                    <h3 class="text-sm sm:text-base font-bold text-white leading-snug">${escapeHTML(bet.title)}</h3>
+
+                    <div class="space-y-2">
+                        ${optionsHTML}
+                    </div>
+
+                    <div class="flex items-center justify-between pt-1 text-[11px] text-slate-400 border-t border-slate-800/80">
+                        <span>${betWagers.length} ${betWagers.length === 1 ? 'apuesta' : 'apuestas'}</span>
+                        <span>Bote: <strong class="text-slate-200">${formatPts(totalPool)} Pts</strong></span>
+                    </div>
+                </div>
+            `;
+        };
+
+        const renderBets = () => {
+            const dailySection = document.getElementById('daily-bets-section');
+            const dailyContainer = document.getElementById('daily-bets-container');
+            const container = document.getElementById('bets-container');
+            if (!container || !dailyContainer || !dailySection) return;
+
+            const dailyBets = state.bets.filter(b => b.isDaily && b.status === 'open');
+            if (dailyBets.length > 0 && state.statusFilter === 'open') {
+                dailySection.classList.remove('hidden');
+                dailyContainer.innerHTML = dailyBets.map(b => buildBetCardHTML(b, true)).join('');
+            } else {
+                dailySection.classList.add('hidden');
+                dailyContainer.innerHTML = '';
+            }
+
+            const filtered = state.bets.filter(b => {
+                const matchCat = state.selectedCategory === 'Todas' || b.category === state.selectedCategory;
+                const matchStatus = state.statusFilter === 'open'
+                    ? (b.status === 'open' || b.status === 'closed')
+                    : b.status === 'resolved';
+                return matchCat && matchStatus;
+            });
+
+            if (filtered.length === 0) {
+                container.innerHTML = `
+                    <div class="col-span-full bg-slate-900/60 border border-slate-800 rounded-2xl p-8 text-center space-y-1">
+                        <p class="text-sm font-bold text-slate-300">No hay apuestas ${state.statusFilter === 'open' ? 'activas' : 'resueltas'} aquí</p>
+                        <p class="text-xs text-slate-500">Prueba con otra categoría o espera a que un admin publique nuevas apuestas.</p>
+                    </div>
+                `;
+                return;
+            }
+
+            container.innerHTML = filtered.map(b => buildBetCardHTML(b, false)).join('');
+        };
+
+        // ==================== MODAL DE APOSTAR ====================
+        window.openWagerModal = (betId, optionId) => {
+            if (!state.myProfile) {
+                openProfileModal(true);
+                return;
+            }
+            const bet = state.bets.find(b => b.id === betId);
+            if (!bet || bet.status !== 'open') {
+                showToast('Esta apuesta ya no está abierta.', 'error');
+                return;
+            }
+            const opt = (bet.options || []).find(o => o.id === optionId);
+            if (!opt) return;
+
+            const balance = round2(state.myProfile.points);
+            if (balance <= 0) {
+                showToast('Tienes 0.00 Pts. Pide saldo a un administrador para apostar.', 'error');
+                return;
+            }
+
+            state.activeWagerSelection = { betId, optionId, odds: round2(opt.odds) };
+            document.getElementById('wager-bet-title').textContent = bet.title;
+            document.getElementById('wager-option-label').textContent = opt.label;
+            document.getElementById('wager-option-odds').textContent = `x${formatPts(opt.odds)}`;
+            document.getElementById('wager-user-balance').textContent = `${formatPts(balance)} Pts`;
+
+            const amountInput = document.getElementById('wager-amount-input');
+            amountInput.value = balance >= 1 ? '1' : formatPts(balance);
+            updatePotentialWin();
+            document.getElementById('wager-modal').classList.remove('hidden');
+        };
+
+        window.closeWagerModal = () => {
+            document.getElementById('wager-modal').classList.add('hidden');
+            state.activeWagerSelection = null;
+        };
+
+        window.setQuickAmount = (val) => {
+            const input = document.getElementById('wager-amount-input');
+            const balance = round2(state.myProfile?.points || 0);
+            if (!input) return;
+            if (val === 'max') {
+                input.value = formatPts(balance);
+            } else {
+                input.value = String(Math.min(val, balance));
+            }
+            updatePotentialWin();
+        };
+
+        window.updatePotentialWin = () => {
+            const input = document.getElementById('wager-amount-input');
+            const winEl = document.getElementById('wager-potential-win');
+            if (!input || !winEl || !state.activeWagerSelection) return;
+            const amt = parseDecimal(input.value);
+            if (isNaN(amt) || amt <= 0) {
+                winEl.textContent = '0.00 Pts';
+                return;
+            }
+            const potential = round2(amt * state.activeWagerSelection.odds);
+            winEl.textContent = `${formatPts(potential)} Pts`;
+        };
+
+        window.submitWager = async () => {
+            if (!state.activeWagerSelection || !state.myProfile || !currentUser) return;
+            const { betId, optionId } = state.activeWagerSelection;
+            const bet = state.bets.find(b => b.id === betId);
+            if (!bet || bet.status !== 'open') {
+                showToast('La apuesta se ha cerrado.', 'error');
+                closeWagerModal();
+                return;
+            }
+            const opt = (bet.options || []).find(o => o.id === optionId);
+            if (!opt) return;
+
+            const rawAmt = parseDecimal(document.getElementById('wager-amount-input').value);
+            if (isNaN(rawAmt) || rawAmt <= 0) {
+                showToast('Introduce una cantidad válida mayor que 0.', 'error');
+                return;
+            }
+            const amount = round2(rawAmt);
+            const balance = round2(state.myProfile.points);
+            if (amount > balance) {
+                showToast('No tienes suficientes puntos para esa apuesta.', 'error');
+                return;
+            }
+
+            const btn = document.getElementById('confirm-wager-btn');
+            btn.disabled = true;
+            try {
+                const lockedOdds = round2(opt.odds);
+                const potentialWin = round2(amount * lockedOdds);
+                const newBalance = round2(balance - amount);
+
+                await dbUpdate('users', currentUser.uid, { points: newBalance });
+                await dbAdd('wagers', {
+                    userId: currentUser.uid,
+                    userName: state.myProfile.name,
+                    betId: bet.id,
+                    betTitle: bet.title,
+                    optionId: opt.id,
+                    optionLabel: opt.label,
+                    amount,
+                    odds: lockedOdds,
+                    potentialWin,
+                    status: 'pending',
+                    payout: 0,
+                    createdAt: Date.now()
+                });
+
+                showToast(`¡Apuesta confirmada! ${formatPts(amount)} Pts a "${opt.label}".`, 'success');
+                closeWagerModal();
+            } catch (err) {
+                console.error(err);
+                showToast('Error al registrar tu apuesta.', 'error');
+            } finally {
+                btn.disabled = false;
+            }
+        };
+
+        // ==================== MIS APUESTAS ====================
+        const renderMyWagers = () => {
+            const container = document.getElementById('my-wagers-container');
+            if (!container || !currentUser) return;
+
+            const mine = state.wagers.filter(w => w.userId === currentUser.uid);
+            const pending = mine.filter(w => w.status === 'pending').length;
+            const won = mine.filter(w => w.status === 'won').length;
+            const lost = mine.filter(w => w.status === 'lost').length;
+
+            const totalStakedResolved = mine
+                .filter(w => w.status === 'won' || w.status === 'lost')
+                .reduce((s, w) => s + (Number(w.amount) || 0), 0);
+            const totalPayout = mine
+                .filter(w => w.status === 'won')
+                .reduce((s, w) => s + (Number(w.payout) || 0), 0);
+            const net = round2(totalPayout - totalStakedResolved);
+
+            document.getElementById('stat-pending').textContent = pending;
+            document.getElementById('stat-won').textContent = won;
+            document.getElementById('stat-lost').textContent = lost;
+
+            const netEl = document.getElementById('stat-net-balance');
+            netEl.textContent = `${net > 0 ? '+' : ''}${formatPts(net)} Pts`;
+            netEl.className = net > 0
+                ? 'text-sm font-extrabold text-emerald-400'
+                : net < 0
+                    ? 'text-sm font-extrabold text-rose-400'
+                    : 'text-sm font-extrabold text-slate-200';
+
+            if (mine.length === 0) {
+                container.innerHTML = `
+                    <div class="bg-slate-900/60 border border-slate-800 rounded-2xl p-8 text-center space-y-1">
+                        <p class="text-sm font-bold text-slate-300">Todavía no has hecho ninguna apuesta</p>
+                        <p class="text-xs text-slate-500">Ve a la pestaña de Apuestas y elige una opción para empezar.</p>
+                    </div>
+                `;
+                return;
+            }
+
+            container.innerHTML = mine.map(w => {
+                let badge = '<span class="px-2.5 py-0.5 rounded-full bg-amber-500/15 text-amber-400 text-[11px] font-bold">Pendiente</span>';
+                let rightInfo = `<span class="text-xs text-slate-400">Posible: <strong class="text-emerald-400">${formatPts(w.potentialWin)} Pts</strong></span>`;
+
+                if (w.status === 'won') {
+                    badge = '<span class="px-2.5 py-0.5 rounded-full bg-emerald-500/15 text-emerald-400 text-[11px] font-bold">Ganada</span>';
+                    rightInfo = `<span class="text-xs font-extrabold text-emerald-400">+${formatPts(w.payout)} Pts</span>`;
+                } else if (w.status === 'lost') {
+                    badge = '<span class="px-2.5 py-0.5 rounded-full bg-rose-500/15 text-rose-400 text-[11px] font-bold">Perdida</span>';
+                    rightInfo = `<span class="text-xs font-bold text-rose-400">-${formatPts(w.amount)} Pts</span>`;
+                }
+
+                return `
+                    <div class="bg-slate-900/90 border border-slate-800 rounded-2xl p-4 space-y-2.5">
+                        <div class="flex items-start justify-between gap-2">
+                            <h4 class="text-sm font-bold text-white leading-snug">${escapeHTML(w.betTitle)}</h4>
+                            ${badge}
+                        </div>
+                        <div class="flex flex-wrap items-center justify-between gap-2 text-xs">
+                            <span class="text-slate-300">Opción: <strong class="text-white">${escapeHTML(w.optionLabel)}</strong> <span class="text-amber-400 font-bold">(x${formatPts(w.odds)})</span></span>
+                        </div>
+                        <div class="flex items-center justify-between pt-2 border-t border-slate-800/80 text-xs">
+                            <span class="text-slate-400">Apostado: <strong class="text-slate-200">${formatPts(w.amount)} Pts</strong></span>
+                            ${rightInfo}
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        };
+
+        // ==================== RANKING ====================
+        const renderRanking = () => {
+            const podiumEl = document.getElementById('ranking-podium');
+            const listEl = document.getElementById('ranking-list');
+            const countEl = document.getElementById('ranking-count');
+            if (!podiumEl || !listEl) return;
+
+            const sorted = [...state.users].sort((a, b) => round2(b.points) - round2(a.points));
+            if (countEl) countEl.textContent = `${sorted.length} ${sorted.length === 1 ? 'residente' : 'residentes'}`;
+
+            if (sorted.length === 0) {
+                podiumEl.innerHTML = '';
+                listEl.innerHTML = '<p class="text-center text-xs text-slate-500 py-8">Aún no hay residentes en el ranking.</p>';
+                return;
+            }
+
+            const top3 = [sorted[1], sorted[0], sorted[2]];
+            const medals = [
+                { pos: '2º', height: 'h-24', color: 'border-slate-400/40 bg-slate-900/90', text: 'text-slate-300' },
+                { pos: '1º', height: 'h-32', color: 'border-amber-400/50 bg-gradient-to-b from-amber-500/15 to-slate-900', text: 'text-amber-400' },
+                { pos: '3º', height: 'h-20', color: 'border-orange-500/40 bg-slate-900/90', text: 'text-orange-400' }
+            ];
+
+            podiumEl.innerHTML = top3.map((u, i) => {
+                const m = medals[i];
+                if (!u) return '<div></div>';
+                const isMe = currentUser && u.id === currentUser.uid;
+                return `
+                    <div class="flex flex-col items-center justify-end text-center">
+                        <p class="text-xs sm:text-sm font-bold text-white truncate max-w-full px-1 mb-1">${escapeHTML(u.name)}${isMe ? ' (Tú)' : ''}</p>
+                        <div class="w-full ${m.height} rounded-t-2xl border ${m.color} flex flex-col items-center justify-center p-2">
+                            <span class="text-lg sm:text-xl font-extrabold ${m.text}">${m.pos}</span>
+                            <span class="text-xs font-bold text-amber-400 mt-0.5">${formatPts(u.points)} Pts</span>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+
+            const rest = sorted.slice(3);
+            listEl.innerHTML = rest.map((u, idx) => {
+                const isMe = currentUser && u.id === currentUser.uid;
+                return `
+                    <div class="flex items-center justify-between gap-3 px-4 py-3 rounded-2xl border ${
+                        isMe ? 'bg-emerald-500/10 border-emerald-500/40' : 'bg-slate-900/90 border-slate-800'
+                    }">
+                        <div class="flex items-center gap-3 min-w-0">
+                            <span class="w-7 text-center text-xs font-extrabold text-slate-400">#${idx + 4}</span>
+                            <span class="text-sm font-bold text-white truncate">${escapeHTML(u.name)}</span>
+                            ${isMe ? '<span class="px-1.5 py-0.5 rounded bg-emerald-500/20 text-emerald-400 text-[10px] font-bold">TÚ</span>' : ''}
+                            ${u.isAdmin ? '<span class="px-1.5 py-0.5 rounded bg-amber-500/20 text-amber-400 text-[10px] font-bold">ADMIN</span>' : ''}
+                        </div>
+                        <span class="text-sm font-extrabold text-amber-400 shrink-0">${formatPts(u.points)} Pts</span>
+                    </div>
+                `;
+            }).join('');
+        };
+
+        // ==================== ADMIN: CREAR Y EDITAR APUESTAS ====================
+        window.addOptionField = (containerId, labelVal = '', oddsVal = '2.00', existingId = '') => {
+            const container = document.getElementById(containerId);
+            if (!container) return;
+            const row = document.createElement('div');
+            row.className = 'flex items-center gap-2 option-row';
+            row.dataset.optionId = existingId || `opt_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`;
+            row.innerHTML = `
+                <input type="text" required placeholder="Nombre de la opción" value="${escapeHTML(labelVal)}"
+                    class="opt-label flex-1 min-w-0 bg-slate-950 border border-slate-800 rounded-xl px-3 py-2 text-xs sm:text-sm text-white focus:outline-none focus:border-emerald-500">
+                <div class="relative w-24 shrink-0">
+                    <span class="absolute left-2.5 top-1/2 -translate-y-1/2 text-xs font-bold text-amber-400">x</span>
+                    <input type="text" inputmode="decimal" required placeholder="2.00" value="${escapeHTML(oddsVal)}"
+                        class="opt-odds w-full bg-slate-950 border border-slate-800 rounded-xl pl-6 pr-2 py-2 text-xs sm:text-sm font-bold text-amber-400 focus:outline-none focus:border-amber-500">
+                </div>
+                <button type="button" onclick="this.parentElement.remove()" title="Quitar opción"
+                    class="p-2 rounded-xl bg-slate-800 hover:bg-rose-500/20 text-slate-400 hover:text-rose-400 transition shrink-0">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
+                </button>
+            `;
+            container.appendChild(row);
+        };
+
+        const resetCreateBetOptions = () => {
+            const builder = document.getElementById('options-builder');
+            if (!builder) return;
+            builder.innerHTML = '';
+            addOptionField('options-builder', '', '1.80');
+            addOptionField('options-builder', '', '2.10');
+        };
+
+        const collectOptionsFromContainer = (containerId) => {
+            const rows = document.querySelectorAll(`#${containerId} .option-row`);
+            const options = [];
+            for (const row of rows) {
+                const label = row.querySelector('.opt-label')?.value.trim();
+                const rawOdds = parseDecimal(row.querySelector('.opt-odds')?.value);
+                if (!label) continue;
+                if (isNaN(rawOdds) || rawOdds < 1.01) {
+                    return { error: `La cuota de "${label}" debe ser un número mayor o igual a 1.01.` };
+                }
+                options.push({
+                    id: row.dataset.optionId || `opt_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`,
+                    label,
+                    odds: round2(rawOdds)
+                });
+            }
+            if (options.length < 2) {
+                return { error: 'Debes incluir al menos 2 opciones válidas.' };
+            }
+            return { options };
+        };
+
+        window.handleCreateBet = async (e) => {
+            e.preventDefault();
+            if (!state.myProfile?.isAdmin) return;
+
+            const title = document.getElementById('bet-title').value.trim();
+            const category = document.getElementById('bet-category').value;
+            const isDaily = document.getElementById('bet-is-daily').checked;
+            if (!title) return;
+
+            const { options, error } = collectOptionsFromContainer('options-builder');
+            if (error) {
+                showToast(error, 'error');
+                return;
+            }
+
+            try {
+                await dbAdd('bets', {
+                    title,
+                    category,
+                    isDaily,
+                    status: 'open',
+                    winningOptionId: null,
+                    options,
+                    createdAt: Date.now()
+                });
+                document.getElementById('create-bet-form').reset();
+                resetCreateBetOptions();
+                showToast('¡Apuesta publicada con éxito!', 'success');
+                switchAdminSubTab('gestionar');
+            } catch (err) {
+                console.error(err);
+                showToast('Error al publicar la apuesta.', 'error');
+            }
+        };
+
+        // ==================== ADMIN: GESTIONAR Y RESOLVER APUESTAS ====================
+        const renderAdminBets = () => {
+            const container = document.getElementById('admin-bets-list');
+            if (!container) return;
+
+            if (state.bets.length === 0) {
+                container.innerHTML = '<div class="col-span-full text-center text-xs text-slate-500 py-8">No hay apuestas creadas todavía.</div>';
+                return;
+            }
+
+            container.innerHTML = state.bets.map(bet => {
+                const isOpen = bet.status === 'open';
+                const isClosed = bet.status === 'closed';
+                const isResolved = bet.status === 'resolved';
+                const wagersCount = state.wagers.filter(w => w.betId === bet.id).length;
+
+                return `
+                    <div class="bg-slate-900/90 border border-slate-800 rounded-2xl p-4 space-y-3">
+                        <div class="flex items-start justify-between gap-2">
+                            <div class="min-w-0">
+                                <span class="text-[10px] font-bold uppercase tracking-wider text-slate-400">${escapeHTML(bet.category)} · ${wagersCount} boletos</span>
+                                <h4 class="text-sm font-bold text-white mt-0.5 leading-snug">${escapeHTML(bet.title)}</h4>
+                            </div>
+                            <button onclick="toggleDailyBet('${bet.id}', ${!bet.isDaily})" title="Apuesta del Día"
+                                class="shrink-0 px-2.5 py-1 rounded-lg text-xs font-bold border transition ${
+                                    bet.isDaily
+                                        ? 'bg-amber-500/20 border-amber-500/40 text-amber-400'
+                                        : 'bg-slate-800 border-slate-700 text-slate-400 hover:text-amber-300'
+                                }">🔥</button>
+                        </div>
+
+                        <div class="space-y-1">
+                            ${(bet.options || []).map(o => `
+                                <div class="flex items-center justify-between text-xs px-2.5 py-1.5 rounded-lg ${
+                                    isResolved && bet.winningOptionId === o.id
+                                        ? 'bg-emerald-500/15 text-emerald-300 font-bold'
+                                        : 'bg-slate-950/70 text-slate-300'
+                                }">
+                                    <span class="truncate">${isResolved && bet.winningOptionId === o.id ? '🏆 ' : ''}${escapeHTML(o.label)}</span>
+                                    <span class="text-amber-400 font-bold ml-2">x${formatPts(o.odds)}</span>
+                                </div>
+                            `).join('')}
+                        </div>
+
+                        <div class="flex flex-wrap items-center gap-1.5 pt-2 border-t border-slate-800">
+                            ${!isResolved ? `
+                                <button onclick="openEditBetModal('${bet.id}')" class="px-3 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-bold transition">Editar</button>
+                                <button onclick="toggleBetStatus('${bet.id}', '${isOpen ? 'closed' : 'open'}')"
+                                    class="px-3 py-1.5 rounded-xl bg-amber-500/15 hover:bg-amber-500/25 text-amber-300 text-xs font-bold transition">
+                                    ${isOpen ? 'Cerrar' : 'Reabrir'}
+                                </button>
+                                <button onclick="openResolveModal('${bet.id}')" class="px-3 py-1.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 text-xs font-extrabold transition">Resolver</button>
+                            ` : `
+                                <span class="px-2.5 py-1 rounded-lg bg-emerald-500/10 text-emerald-400 text-xs font-bold">Resuelta y pagada</span>
+                            `}
+                            <button onclick="deleteBetPrompt('${bet.id}')" class="ml-auto px-2.5 py-1.5 rounded-xl bg-rose-500/10 hover:bg-rose-500/20 text-rose-400 text-xs font-bold transition">Eliminar</button>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        };
+
+        window.toggleDailyBet = async (betId, isDaily) => {
+            if (!state.myProfile?.isAdmin) return;
+            try {
+                await dbUpdate('bets', betId, { isDaily });
+                showToast(isDaily ? 'Marcada como Apuesta del Día 🔥' : 'Quitada de Apuestas del Día.', 'info');
+            } catch (err) {
+                console.error(err);
+                showToast('Error al actualizar.', 'error');
+            }
+        };
+
+        window.toggleBetStatus = async (betId, newStatus) => {
+            if (!state.myProfile?.isAdmin) return;
+            try {
+                await dbUpdate('bets', betId, { status: newStatus });
+                showToast(newStatus === 'closed' ? 'Apuesta cerrada (ya no se aceptan boletos).' : 'Apuesta reabierta.', 'info');
+            } catch (err) {
+                console.error(err);
+                showToast('Error al cambiar el estado.', 'error');
+            }
+        };
+
+        window.openEditBetModal = (betId) => {
+            const bet = state.bets.find(b => b.id === betId);
+            if (!bet) return;
+            document.getElementById('edit-bet-id').value = bet.id;
+            document.getElementById('edit-bet-title').value = bet.title || '';
+            document.getElementById('edit-bet-category').value = bet.category || 'Residencia';
+            document.getElementById('edit-bet-is-daily').checked = Boolean(bet.isDaily);
+
+            const builder = document.getElementById('edit-options-builder');
+            builder.innerHTML = '';
+            (bet.options || []).forEach(opt => {
+                addOptionField('edit-options-builder', opt.label, formatPts(opt.odds), opt.id);
+            });
+            document.getElementById('edit-bet-modal').classList.remove('hidden');
+        };
+
+        window.closeEditBetModal = () => {
+            document.getElementById('edit-bet-modal').classList.add('hidden');
+        };
+
+        window.handleSaveEditBet = async (e) => {
+            e.preventDefault();
+            if (!state.myProfile?.isAdmin) return;
+            const betId = document.getElementById('edit-bet-id').value;
+            const title = document.getElementById('edit-bet-title').value.trim();
+            const category = document.getElementById('edit-bet-category').value;
+            const isDaily = document.getElementById('edit-bet-is-daily').checked;
+            if (!betId || !title) return;
+
+            const { options, error } = collectOptionsFromContainer('edit-options-builder');
+            if (error) {
+                showToast(error, 'error');
+                return;
+            }
+
+            try {
+                await dbUpdate('bets', betId, { title, category, isDaily, options });
+                closeEditBetModal();
+                showToast('Apuesta y cuotas actualizadas.', 'success');
+            } catch (err) {
+                console.error(err);
+                showToast('Error al guardar los cambios.', 'error');
+            }
+        };
+
+        window.openResolveModal = (betId) => {
+            const bet = state.bets.find(b => b.id === betId);
+            if (!bet || bet.status === 'resolved') return;
+
+            document.getElementById('resolve-bet-title').textContent = bet.title;
+            const list = document.getElementById('resolve-options-list');
+            list.innerHTML = (bet.options || []).map(opt => `
+                <button onclick="confirmResolveBet('${bet.id}', '${opt.id}')"
+                    class="w-full flex items-center justify-between px-4 py-3 rounded-xl bg-slate-950 hover:bg-emerald-500/15 border border-slate-800 hover:border-emerald-500/40 text-left transition">
+                    <span class="text-sm font-bold text-white">${escapeHTML(opt.label)}</span>
+                    <span class="text-xs font-extrabold text-amber-400">x${formatPts(opt.odds)}</span>
+                </button>
+            `).join('');
+            document.getElementById('resolve-modal').classList.remove('hidden');
+        };
+
+        window.closeResolveModal = () => {
+            document.getElementById('resolve-modal').classList.add('hidden');
+        };
+
+        window.confirmResolveBet = (betId, winningOptionId) => {
+            const bet = state.bets.find(b => b.id === betId);
+            if (!bet) return;
+            const opt = (bet.options || []).find(o => o.id === winningOptionId);
+            if (!opt) return;
+
+            closeResolveModal();
+            openConfirmModal(
+                'Confirmar resolución',
+                `¿Declarar ganadora la opción "${opt.label}"? Se sumarán automáticamente las ganancias a todos los residentes que acertaron.`,
+                () => executeResolveBet(betId, winningOptionId),
+                false
+            );
+        };
+
+        const executeResolveBet = async (betId, winningOptionId) => {
+            if (!state.myProfile?.isAdmin || state.isResolvingBet) return;
+            const bet = state.bets.find(b => b.id === betId);
+            if (!bet || bet.status === 'resolved') {
+                showToast('Esta apuesta ya fue resuelta.', 'info');
+                return;
+            }
+
+            state.isResolvingBet = true;
+            try {
+                await dbUpdate('bets', betId, {
+                    status: 'resolved',
+                    winningOptionId,
+                    resolvedAt: Date.now()
+                });
+
+                const pendingWagers = state.wagers.filter(w => w.betId === betId && w.status === 'pending');
+                const payoutsByUser = {};
+                let winnersCount = 0;
+                let totalPaid = 0;
+
+                for (const w of pendingWagers) {
+                    if (w.optionId === winningOptionId) {
+                        const payout = round2((Number(w.amount) || 0) * (Number(w.odds) || 1));
+                        await dbUpdate('wagers', w.id, { status: 'won', payout });
+                        payoutsByUser[w.userId] = round2((payoutsByUser[w.userId] || 0) + payout);
+                        winnersCount++;
+                        totalPaid = round2(totalPaid + payout);
+                    } else {
+                        await dbUpdate('wagers', w.id, { status: 'lost', payout: 0 });
+                    }
+                }
+
+                for (const [uid, gain] of Object.entries(payoutsByUser)) {
+                    const userObj = state.users.find(u => u.id === uid);
+                    if (userObj) {
+                        const nextPts = round2((Number(userObj.points) || 0) + gain);
+                        await dbUpdate('users', uid, { points: nextPts });
+                    }
+                }
+
+                showToast(
+                    winnersCount > 0
+                        ? `Resuelta: ${winnersCount} boleto(s) ganador(es), ${formatPts(totalPaid)} Pts repartidos.`
+                        : 'Apuesta resuelta. Ningún boleto acertó esta vez.',
+                    'success'
+                );
+            } catch (err) {
+                console.error(err);
+                showToast('Error al resolver la apuesta.', 'error');
+            } finally {
+                state.isResolvingBet = false;
+            }
+        };
+
+        window.deleteBetPrompt = (betId) => {
+            openConfirmModal(
+                'Eliminar apuesta',
+                '¿Seguro que quieres eliminar esta apuesta del listado?',
+                async () => {
+                    try {
+                        await dbDelete('bets', betId);
+                        showToast('Apuesta eliminada.', 'info');
+                    } catch (err) {
+                        console.error(err);
+                        showToast('Error al eliminar la apuesta.', 'error');
+                    }
+                },
+                true
+            );
+        };
+
+        // SUB-PESTAÑA 3: USUARIOS Y PUNTOS
+        window.handleManualAddUser = async (e) => {
+            e.preventDefault();
+            if (!state.myProfile?.isAdmin) return;
+
+            const nameInput = document.getElementById('manual-user-name');
+            const ptsInput = document.getElementById('manual-user-points');
+            const name = nameInput.value.trim();
+            if (!name) return;
+
+            const rawPts = ptsInput.value.trim();
+            const parsedPts = rawPts === '' ? 0 : parseDecimal(rawPts);
+            if (isNaN(parsedPts) || parsedPts < 0) {
+                showToast('Introduce una cantidad de puntos válida (0 o mayor).', 'error');
+                return;
+            }
+            const points = round2(parsedPts);
+
+            const exists = state.users.some(u => (u.name || '').trim().toLowerCase() === name.toLowerCase());
+            if (exists) {
+                showToast('Ya existe un residente con ese apodo en la lista.', 'error');
+                return;
+            }
+
+            try {
+                await dbAdd('users', {
+                    name,
+                    points,
+                    isAdmin: false,
+                    manualPreCreated: true,
+                    createdAt: Date.now()
+                });
+                nameInput.value = '';
+                ptsInput.value = '';
+                showToast(`Residente "${name}" añadido con ${formatPts(points)} Pts.`, 'success');
+            } catch (err) {
+                console.error(err);
+                showToast('Error al añadir el residente.', 'error');
+            }
+        };
+
+        const renderSyncStatus = () => {
+            const banner = document.getElementById('sync-status-banner');
+            const dot = document.getElementById('sync-status-dot');
+            const title = document.getElementById('sync-status-title');
+            const desc = document.getElementById('sync-status-desc');
+            if (!banner || !dot || !title || !desc) return;
+
+            if (!useLocalMode) {
+                banner.className = 'rounded-2xl p-3.5 border flex items-start gap-3 bg-emerald-500/10 border-emerald-500/30';
+                dot.className = 'w-2.5 h-2.5 rounded-full bg-emerald-400 shrink-0 mt-1';
+                title.className = 'font-bold text-emerald-300';
+                title.textContent = 'Sincronización en vivo activa';
+                desc.className = 'text-emerald-200/80';
+                desc.textContent = 'Todos los residentes que entren en esta misma web aparecerán aquí automáticamente.';
+            } else {
+                banner.className = 'rounded-2xl p-3.5 border flex items-start gap-3 bg-amber-500/10 border-amber-500/30';
+                dot.className = 'w-2.5 h-2.5 rounded-full bg-amber-400 shrink-0 mt-1';
+                title.className = 'font-bold text-amber-300';
+                title.textContent = 'Modo local (solo en este dispositivo)';
+                desc.className = 'text-amber-200/80';
+                desc.textContent = 'Estás en una vista de prueba aislada: lo que hagan otras personas en sus móviles no aparecerá aquí hasta que la app esté publicada con conexión compartida.';
+            }
+        };
+
+        window.renderAdminUsers = () => {
+            renderSyncStatus();
+            const container = document.getElementById('admin-users-list');
+            const countBadge = document.getElementById('admin-users-count');
+            if (!container) return;
+
+            if (countBadge) {
+                countBadge.textContent = `${state.users.length} ${state.users.length === 1 ? 'conectado' : 'conectados'}`;
+            }
+
+            const query = (document.getElementById('admin-user-search')?.value || '').trim().toLowerCase();
+            const filtered = [...state.users]
+                .filter(u => (u.name || '').toLowerCase().includes(query))
+                .sort((a, b) => (a.name || '').localeCompare(b.name || ''));
+
+            if (filtered.length === 0) {
+                container.innerHTML = '<div class="text-center text-xs text-slate-500 py-8">No se encontraron residentes.</div>';
+                return;
+            }
+
+            container.innerHTML = filtered.map(u => {
+                const isMe = currentUser && u.id === currentUser.uid;
+                return `
+                    <div class="bg-slate-900/90 border border-slate-800 rounded-2xl p-4 space-y-3">
+                        <div class="flex flex-wrap items-center justify-between gap-2">
+                            <div class="flex items-center gap-2 min-w-0">
+                                <span class="text-sm font-bold text-white truncate">${escapeHTML(u.name)}</span>
+                                ${isMe ? '<span class="px-1.5 py-0.5 rounded bg-emerald-500/15 text-emerald-400 text-[10px] font-bold">TÚ</span>' : ''}
+                                ${u.isAdmin ? '<span class="px-1.5 py-0.5 rounded bg-amber-500/20 text-amber-400 text-[10px] font-extrabold">ADMIN</span>' : ''}
+                                ${u.manualPreCreated ? '<span class="px-1.5 py-0.5 rounded bg-slate-800 text-slate-400 text-[10px] font-semibold">Pendiente de entrar</span>' : ''}
+                            </div>
+                            <div class="flex items-center gap-2">
+                                <span class="text-sm font-extrabold text-amber-400">${formatPts(u.points)} Pts</span>
+                                ${!isMe ? `
+                                    <button onclick="toggleUserAdmin('${u.id}', ${!u.isAdmin})"
+                                        class="px-2.5 py-1 rounded-lg text-[11px] font-bold border transition ${
+                                            u.isAdmin
+                                                ? 'bg-rose-500/10 border-rose-500/30 text-rose-400 hover:bg-rose-500/20'
+                                                : 'bg-amber-500/10 border-amber-500/30 text-amber-300 hover:bg-amber-500/20'
+                                        }">${u.isAdmin ? 'Quitar Admin' : 'Hacer Admin'}</button>
+                                ` : ''}
+                            </div>
+                        </div>
+
+                        <!-- Botones rápidos +1, +5, +10, +20, +50 -->
+                        <div class="flex flex-wrap items-center gap-1.5">
+                            ${[1, 5, 10, 20, 50].map(val => `
+                                <button onclick="adjustUserPoints('${u.id}', 'add', ${val})"
+                                    class="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-emerald-500/20 hover:text-emerald-300 text-xs font-bold text-slate-300 transition">+${val}</button>
+                            `).join('')}
+                        </div>
+
+                        <!-- Control manual: Sumar, Restar, Fijar -->
+                        <div class="flex items-center gap-2">
+                            <input type="number" id="pts-input-${u.id}" min="0" step="0.5" placeholder="Cantidad Pts..."
+                                class="flex-1 min-w-0 bg-slate-950 border border-slate-800 rounded-xl px-3 py-2 text-xs font-bold text-white focus:outline-none focus:border-emerald-500">
+                            <button onclick="applyManualPoints('${u.id}', 'add')" class="px-3 py-2 rounded-xl bg-emerald-500/20 hover:bg-emerald-500/30 text-emerald-300 text-xs font-extrabold transition">+</button>
+                            <button onclick="applyManualPoints('${u.id}', 'sub')" class="px-3 py-2 rounded-xl bg-rose-500/20 hover:bg-rose-500/30 text-rose-300 text-xs font-extrabold transition">-</button>
+                            <button onclick="applyManualPoints('${u.id}', 'set')" class="px-3 py-2 rounded-xl bg-amber-500/20 hover:bg-amber-500/30 text-amber-300 text-xs font-extrabold transition">=</button>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        };
+
+        window.toggleUserAdmin = async (uid, makeAdmin) => {
+            if (!state.myProfile?.isAdmin) return;
+            try {
+                await dbUpdate('users', uid, { isAdmin: makeAdmin });
+                showToast(makeAdmin ? 'Usuario ascendido a Administrador.' : 'Permisos de administrador retirados.', 'success');
+            } catch (err) {
+                console.error(err);
+                showToast('Error al cambiar permisos.', 'error');
+            }
+        };
+
+        window.adjustUserPoints = async (uid, mode, amount) => {
+            if (!state.myProfile?.isAdmin) return;
+            const userObj = state.users.find(u => u.id === uid);
+            if (!userObj) return;
+            const current = round2(userObj.points);
+            let next = current;
+
+            if (mode === 'add') next = round2(current + amount);
+            else if (mode === 'sub') next = Math.max(0, round2(current - amount));
+            else if (mode === 'set') next = Math.max(0, round2(amount));
+
+            try {
+                await dbUpdate('users', uid, { points: next });
+                showToast(`Saldo de ${userObj.name}: ${formatPts(next)} Pts`, 'success');
+            } catch (err) {
+                console.error(err);
+                showToast('Error al actualizar puntos.', 'error');
+            }
+        };
+
+        window.applyManualPoints = async (uid, mode) => {
+            const input = document.getElementById(`pts-input-${uid}`);
+            if (!input) return;
+            const val = parseFloat(input.value);
+            if (isNaN(val) || val < 0) {
+                showToast('Introduce una cantidad válida.', 'error');
+                return;
+            }
+            await adjustUserPoints(uid, mode, val);
+            input.value = '';
+        };
+
+        const renderAdminSection = () => {
+            const lockScreen = document.getElementById('admin-lock-screen');
+            const panel = document.getElementById('admin-panel');
+            if (!lockScreen || !panel) return;
+
+            const isAdmin = Boolean(state.myProfile?.isAdmin);
+            lockScreen.classList.toggle('hidden', isAdmin);
+            panel.classList.toggle('hidden', !isAdmin);
+
+            if (isAdmin) {
+                if (state.activeAdminSubTab === 'gestionar') renderAdminBets();
+                if (state.activeAdminSubTab === 'usuarios') renderAdminUsers();
+            }
+        };
+
+        // ==================== RENDER GLOBAL ====================
+        const renderHeader = () => {
+            const nameEl = document.getElementById('header-username');
+            const ptsEl = document.getElementById('header-points');
+            const badgeEl = document.getElementById('header-admin-badge');
+            const zeroBanner = document.getElementById('zero-balance-banner');
+
+            if (state.myProfile) {
+                nameEl.textContent = state.myProfile.name || 'Residente';
+                ptsEl.textContent = formatPts(state.myProfile.points);
+                badgeEl.classList.toggle('hidden', !state.myProfile.isAdmin);
+                zeroBanner.classList.toggle('hidden', round2(state.myProfile.points) > 0);
+            } else {
+                nameEl.textContent = 'Residente';
+                ptsEl.textContent = '0.00';
+                badgeEl.classList.add('hidden');
+                zeroBanner.classList.add('hidden');
+            }
+        };
+
+        const renderAll = () => {
+            renderHeader();
+            renderCategoryFilters();
+            if (state.activeTab === 'apuestas') renderBets();
+            if (state.activeTab === 'mis-apuestas') renderMyWagers();
+            if (state.activeTab === 'ranking') renderRanking();
+            if (state.activeTab === 'admin') renderAdminSection();
+        };
+
+        // ==================== DATOS INICIALES DE EJEMPLO ====================
+        const seedSampleBetsIfEmpty = async () => {
+            if (state.seededOnce || state.bets.length > 0) return;
+            state.seededOnce = true;
+
+            const samples = [
+                {
+                    title: '¿Qué habrá de cena hoy en el comedor?',
+                    category: 'Residencia',
+                    isDaily: true,
+                    status: 'open',
+                    winningOptionId: null,
+                    createdAt: Date.now() - 3000,
+                    options: [
+                        { id: 'opt_cena_1', label: 'Croquetas / Fritos', odds: 1.85 },
+                        { id: 'opt_cena_2', label: 'Pescado al horno', odds: 2.30 },
+                        { id: 'opt_cena_3', label: 'Tortilla / Ensalada', odds: 2.10 }
+                    ]
+                },
+                {
+                    title: 'Torneo de FIFA en la sala común: ¿Quién se lleva la final?',
+                    category: 'Videojuegos',
+                    isDaily: false,
+                    status: 'open',
+                    winningOptionId: null,
+                    createdAt: Date.now() - 2000,
+                    options: [
+                        { id: 'opt_fifa_1', label: 'Planta 1', odds: 1.95 },
+                        { id: 'opt_fifa_2', label: 'Planta 2', odds: 2.20 },
+                        { id: 'opt_fifa_3', label: 'Planta 3', odds: 3.10 }
+                    ]
+                },
+                {
+                    title: '¿Llegará el partido de fútbol sala de hoy a los penaltis?',
+                    category: 'Deportes',
+                    isDaily: false,
+                    status: 'open',
+                    winningOptionId: null,
+                    createdAt: Date.now() - 1000,
+                    options: [
+                        { id: 'opt_fut_1', label: 'Sí, habrá penaltis', odds: 2.80 },
+                        { id: 'opt_fut_2', label: 'No, se decide antes', odds: 1.45 }
+                    ]
+                }
+            ];
+
+            for (const s of samples) {
+                await dbAdd('bets', s);
+            }
+        };
+
+        // ==================== ARRANQUE DE LA APP ====================
+        const startInMemoryFallback = async (showNotice = false) => {
+            useLocalMode = true;
+            currentUser = { uid: `user_${Date.now()}_${Math.random().toString(36).slice(2, 7)}` };
+            syncMemoryState();
+            await seedSampleBetsIfEmpty();
+            document.getElementById('loading-screen').classList.add('hidden');
+            switchTab('apuestas');
+            switchAdminSubTab('crear');
+            if (!state.myProfile) openProfileModal(true);
+            if (showNotice) {
+                showToast('Conectado en modo de prueba local.', 'info');
+            }
+        };
+
+        const initApp = async () => {
+            resetCreateBetOptions();
+
+            try {
+                if (firebaseConfig && firebaseConfig.apiKey) {
+                    const app = initializeApp(firebaseConfig);
+                    auth = getAuth(app);
+                    db = getFirestore(app);
+
+                    if (initialAuthToken) {
+                        await signInWithCustomToken(auth, initialAuthToken);
+                    } else {
+                        await signInAnonymously(auth);
+                    }
+                    currentUser = auth.currentUser;
+                    if (!currentUser) {
+                        await startInMemoryFallback(true);
+                        return;
+                    }
+
+                    let usersLoaded = false;
+                    let betsLoaded = false;
+                    let wagersLoaded = false;
+                    let appReady = false;
+
+                    const checkReady = () => {
+                        if (!appReady && usersLoaded && betsLoaded && wagersLoaded) {
+                            appReady = true;
+                            document.getElementById('loading-screen').classList.add('hidden');
+                            switchTab('apuestas');
+                            switchAdminSubTab('crear');
+                            if (!state.myProfile) openProfileModal(true);
+                            seedSampleBetsIfEmpty();
+                        }
+                    };
+
+                    const handleSyncError = (err) => {
+                        console.error('Error de sincronización:', err);
+                        if (!appReady) {
+                            appReady = true;
+                            startInMemoryFallback(true);
+                        } else {
+                            showToast('Problema de conexión. Comprueba tu internet.', 'error');
+                        }
+                    };
+
+                    onSnapshot(getColRef('users'), (snap) => {
+                        state.users = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+                        state.myProfile = state.users.find(u => u.id === currentUser.uid) || null;
+                        usersLoaded = true;
+                        checkReady();
+                        renderAll();
+                    }, handleSyncError);
+
+                    onSnapshot(getColRef('bets'), (snap) => {
+                        state.bets = snap.docs
+                            .map(d => ({ id: d.id, ...d.data() }))
+                            .sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+                        betsLoaded = true;
+                        checkReady();
+                        renderAll();
+                    }, handleSyncError);
+
+                    onSnapshot(getColRef('wagers'), (snap) => {
+                        state.wagers = snap.docs
+                            .map(d => ({ id: d.id, ...d.data() }))
+                            .sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+                        wagersLoaded = true;
+                        checkReady();
+                        renderAll();
+                    }, handleSyncError);
+                } else {
+                    await startInMemoryFallback(false);
+                }
+            } catch (err) {
+                console.error('Error al inicializar ResiBet:', err);
+                await startInMemoryFallback(true);
+            }
+        };
+
+        window.addEventListener('DOMContentLoaded', initApp);
+    </script>
+</body>
+</html>
